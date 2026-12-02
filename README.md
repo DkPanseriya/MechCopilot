@@ -14,8 +14,8 @@ checks, and **standard parts you can actually buy**: bolt size and class with ti
 a bearing designation with a link to the manufacturer's page, the lightest beam profile that works.
 
 <p align="center">
-  <img src="docs/img/beam_live.gif" width="100%" alt="Moving a point load along a beam: reactions, shear, moment and deflection diagrams recalculate live">
-  <br><sub>Move a load along the beam. Reactions, shear, moment and deflection recalculate as you type.</sub>
+  <img src="docs/img/beam_live.gif" width="100%" alt="Moving a point load along a beam: reactions, bending moment, stress, deflection and the checks recalculate live">
+  <br><sub>Move a load along the beam. Reactions, moment, stress, deflection and the checks recalculate as you type.</sub>
 </p>
 
 Every answer comes with **live calculators**: an annotated diagram, inputs with unit switching,
@@ -104,8 +104,8 @@ has been published yet, so run from source until the first one.
 <details>
 <summary><b>Windows installer</b></summary>
 
-1. Download **`MechCopilot-Setup-<version>.exe`** from the
-   [latest release](https://github.com/DkPanseriya/MechCopilot/releases/latest).
+1. Once the first release is out, download **`MechCopilot-Setup-<version>.exe`** from
+   [Releases](https://github.com/DkPanseriya/MechCopilot/releases).
 2. Run it. It installs for your user only.
 3. On first start it asks for **your own** AI key (Replicate or OpenAI), or choose
    *Calculators only*. Change it any time under **Settings**.

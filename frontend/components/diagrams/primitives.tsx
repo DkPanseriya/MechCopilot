@@ -48,7 +48,7 @@ export function Head({ x, y, angle, size = 9 }: { x: number; y: number; angle: n
 }
 
 /** Halo so labels stay legible over hatching, centrelines and other strokes. */
-const HALO = { paintOrder: "stroke" as const, stroke: "var(--background)", strokeWidth: 3, strokeLinejoin: "round" as const };
+export const HALO = { paintOrder: "stroke" as const, stroke: "var(--background)", strokeWidth: 3, strokeLinejoin: "round" as const };
 
 /** Straight force arrow from (x1,y1) to (x2,y2) with optional label at the tail. */
 export function Arrow({ x1, y1, x2, y2, label, color = "text-rose-500", dx = 6, dy = -4, width = 2, head = 9 }: {
