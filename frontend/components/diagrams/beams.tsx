@@ -4,7 +4,7 @@
 // dimensioned cross-section (shared by section properties and profile selector).
 
 import { useId } from "react";
-import { Arrow, BODY, DiagramComponent, DiagramSvg, Dim, MomentArrow, PinSupport, Tag, Wall } from "./primitives";
+import { Arrow, BODY, DiagramComponent, DiagramSvg, Dim, HALO, MomentArrow, PinSupport, Tag, Wall } from "./primitives";
 
 // --------------------------------------------------------------------------
 // Loaded beam
@@ -16,12 +16,33 @@ const xf = (f: number) => X0 + Math.min(Math.max(f, 0), 1) * SPAN;
 
 type Dist = { a: number; b: number; wa: number; wb: number; label: string; self?: boolean };
 
-function DistLoadGlyph({ d, id, level }: { d: Dist; id: string; level: number }) {
+// Horizontal extent of a downward point load and its label (drawn to the right of the arrow).
+type Span = [number, number];
+const pointSpan = (p: { f: number; label: string }): Span => [xf(p.f) - 6, xf(p.f) + 8 + p.label.length * 6.5];
+
+// Put a distributed-load label at the start, end or middle of the load, whichever is clear of
+// the point-load labels; self-weight prefers the end so it does not sit under the applied load's label.
+function labelSpot(xa: number, xb: number, text: string, self: boolean, avoid: Span[]) {
+    const w = text.length * 6.2;
+    const spots = [
+        { x: xa + 4, anchor: "start" as const, span: [xa, xa + 4 + w] as Span },
+        { x: xb - 4, anchor: "end" as const, span: [xb - 4 - w, xb] as Span },
+        { x: (xa + xb) / 2, anchor: "middle" as const, span: [(xa + xb - w) / 2, (xa + xb + w) / 2] as Span },
+    ];
+    if (self) [spots[0], spots[1]] = [spots[1], spots[0]];
+    const overlap = ([l, r]: Span) => avoid.reduce((s, [al, ar]) => s + Math.max(0, Math.min(r, ar) - Math.max(l, al)), 0);
+    return spots.find((s) => overlap(s.span) === 0) ?? spots.reduce((a, s) => (overlap(s.span) < overlap(a.span) ? s : a));
+}
+
+function DistLoadGlyph({ d, id, level, avoid }: { d: Dist; id: string; level: number; avoid: Span[] }) {
     const xa = xf(d.a), xb = xf(d.b);
     const top = (w: number) => BY - BH / 2 - 8 - 34 * Math.min(Math.abs(w), 1) - level * 6;
     const ya = top(d.wa), yb = top(d.wb);
     const n = Math.max(2, Math.round((xb - xa) / 26));
     const color = d.self ? "text-muted-foreground" : "text-rose-500";
+    const text = d.self ? `self-weight ${d.label}` : `w ${d.label}`;
+    const spot = labelSpot(xa, xb, text, Boolean(d.self), avoid);
+    const ySpot = spot.anchor === "start" ? ya : spot.anchor === "end" ? yb : Math.min(ya, yb);
     return (
         <g className={color}>
             <line x1={xa} y1={ya} x2={xb} y2={yb} stroke="currentColor" strokeWidth={1.4} />
@@ -32,8 +53,8 @@ function DistLoadGlyph({ d, id, level }: { d: Dist; id: string; level: number })
                     <Arrow key={i} x1={x} y1={y} x2={x} y2={BY - BH / 2 - 2} color="" width={1} head={6} id={id} />
                 ) : null;
             })}
-            <text x={(xa + xb) / 2} y={Math.min(ya, yb) - 5} textAnchor="middle" className="fill-current"
-                fontSize={11} fontWeight={d.self ? 400 : 600}>{d.self ? `self-weight ${d.label}` : `w ${d.label}`}</text>
+            <text x={spot.x} y={ySpot - 5} textAnchor={spot.anchor} className="fill-current"
+                fontSize={11} fontWeight={d.self ? 400 : 600} style={HALO}>{text}</text>
         </g>
     );
 }
@@ -56,7 +77,9 @@ const BeamAnalysis: DiagramComponent = ({ params }) => {
         <DiagramSvg w={560} h={262} label="Beam with supports, loads and deflected shape" id={id}>
             <Tag x={12} y={18} text={params.section ?? ""} />
 
-            {ordered.map((d, i) => <DistLoadGlyph key={i} d={d} id={id} level={d.self ? 0 : i} />)}
+            {ordered.map((d, i) => (
+                <DistLoadGlyph key={i} d={d} id={id} level={d.self ? 0 : i} avoid={points.filter((p) => !p.up).map(pointSpan)} />
+            ))}
 
             <rect x={X0} y={BY - BH / 2} width={SPAN} height={BH} rx={2} className={BODY} strokeWidth={1.4} />
             {shapePath && (

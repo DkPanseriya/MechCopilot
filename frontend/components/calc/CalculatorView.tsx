@@ -97,8 +97,10 @@ function ParamRow({ p, values, units, setValue, invalid, source }: {
     source?: InputSource;
 }) {
     const v = values[p.name];
+    // A dropdown whose options don't fit half the input column takes the full row instead of truncating.
+    const wide = p.kind === "select" && Math.max(0, ...(p.options ?? []).map((o) => String(o.label).length)) > 17;
     return (
-        <label className="block">
+        <label className={`block ${wide ? "sm:col-span-2" : ""}`}>
             <span className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
                 {p.label}
                 {p.help && <span title={p.help} className="cursor-help"><Info size={11} className="opacity-70" /></span>}

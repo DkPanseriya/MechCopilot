@@ -178,6 +178,7 @@ const BoltedJoint: DiagramComponent = ({ params }) => {
             <Arrow x1={cx - 120} y1={top + 26} x2={cx - 120} y2={top - 26} id={id} label="" />
             <Arrow x1={cx + 120} y1={top + 26} x2={cx + 120} y2={top - 26} id={id} label="" />
             <Arrow x1={cx - 120} y1={top + lK - 26} x2={cx - 120} y2={top + lK + 26} id={id} label="" />
+            <Arrow x1={cx + 120} y1={top + lK - 26} x2={cx + 120} y2={top + lK + 26} id={id} label="" />
             <Tag x={cx - 120} y={top - 32} anchor="middle" text={`FA ${str(params.FA)}`} tone="load" />
 
             <g transform="translate(400 46)">
